@@ -119,4 +119,38 @@ $('go').onclick=()=>{const n=$('ad').value.trim(),m=$('em').value.trim().toLower
 if(me()){$('ad').value=me().name;$('em').value=email}
 let prev=Date.now();setInterval(()=>{const now=Date.now(),k=cur().w?0:1;if(!over&&M.length){T[k]=Math.max(0,T[k]-(now-prev)/1000);if(!T[k]){end(k,'vaxt bitdi');draw()}}prev=now;info()},250);
 start();get('queue',[]).forEach(j=>run(j,[]));
+</script><script>
+(()=>{
+const URL_SF='https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js';
+const VAXT=1000; // bir gedişə düşünmə vaxtı (ms): artırsanız güclənir
+const idx=a=>(8-a[1])*8+'abcdefgh'.indexOf(a[0]);
+const uci=()=>M.map((m,i)=>sq(m[0])+sq(m[1])+(H[i].b[m[0]].toLowerCase()=='p'&&(m[1]<8||m[1]>55)?m[2]||'q':'')).join(' ');
+
+fuad=function(){
+ if(over||cur().w)return;
+ const done=m=>{stopThink();play(m);
+  if(pre&&!over){const p=pre;pre=null;
+   if(legal(cur()).some(x=>x[0]==p[0]&&x[1]==p[1])){play(p);fuad()}
+   draw()}};
+ const spare=()=>{console.warn('Stockfish yüklənmədi');stopThink();
+  think=worker();think.onmessage=e=>done(e.data);think.postMessage({s:cur()})};
+ const w=new Worker(URL.createObjectURL(new Blob([`importScripts('${URL_SF}')`],{type:'text/javascript'})));
+ think=w;
+ const tm=setTimeout(()=>{if(think==w)spare()},15000);
+ w.onerror=e=>{e.preventDefault();clearTimeout(tm);if(think==w)spare()};
+ w.onmessage=e=>{const t=String(e.data);
+  if(think!=w||!t.startsWith('bestmove'))return;
+  clearTimeout(tm);
+  const u=t.split(' ')[1],m=[idx(u.slice(0,2)),idx(u.slice(2,4))];
+  if(u[4])m.push(u[4]);
+  done(m)};
+ w.postMessage('uci');
+ w.postMessage('setoption name Skill Level value 20');
+ w.postMessage('position startpos moves '+uci());
+ w.postMessage('go movetime '+Math.round(Math.max(200,Math.min(VAXT,T[1]*1000/30))));
+ draw();
+};
+
+$('u').hidden=$('f').hidden=true;
+})();
 </script></body></html>
